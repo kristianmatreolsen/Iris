@@ -1,0 +1,109 @@
+<UserControl x:Class="Iris.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Settings you can change on the Edge itself. Every change applies right away and is saved to
+        %LOCALAPPDATA%\Iris\settings.json. The option buttons are built in SettingsPage.xaml.cs.
+        Fan names still live in the settings file (they need a keyboard).
+    -->
+
+    <UserControl.Resources>
+        <Style x:Key="SectionLabel" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource TileLabel}">
+            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style x:Key="OptionRow" TargetType="{x:Type StackPanel}">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Margin" Value="0,0,0,26" />
+        </Style>
+        <Style x:Key="StepButton" TargetType="{x:Type Button}" BasedOn="{StaticResource TouchButton}">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="FontSize" Value="24" />
+            <EventSetter Event="Click" Handler="StepButton_Click" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.25*" />
+            <ColumnDefinition Width="1*" />
+            <ColumnDefinition Width="1*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- DISPLAY -->
+        <Border Style="{StaticResource Tile}" Background="{StaticResource TileStrongBrush}" Padding="32,24">
+            <StackPanel>
+                <TextBlock Text="GRAPH HISTORY" Style="{StaticResource SectionLabel}" />
+                <StackPanel x:Name="SpanOptions" Style="{StaticResource OptionRow}" />
+                <TextBlock Text="HOME PAGE: MONITORING SHARE" Style="{StaticResource SectionLabel}" />
+                <StackPanel x:Name="SplitOptions" Style="{StaticResource OptionRow}" />
+                <TextBlock Text="BACK TO HOME AFTER" Style="{StaticResource SectionLabel}" />
+                <StackPanel x:Name="ReturnOptions" Style="{StaticResource OptionRow}" />
+            </StackPanel>
+        </Border>
+
+        <!-- TEMPERATURE THRESHOLDS -->
+        <Border Grid.Column="1" Style="{StaticResource Tile}" Padding="32,24">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="TEMPERATURE COLOURS" Style="{StaticResource SectionLabel}" />
+                <TextBlock DockPanel.Dock="Top" Text="Graphs turn amber at warning and red at critical."
+                           FontSize="18" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,18" TextWrapping="Wrap" />
+                <Grid x:Name="ThresholdGrid">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="CPU warning" Style="{StaticResource ListName}" />
+                    <Button Grid.Column="1" Style="{StaticResource StepButton}" Content="&#xE738;" Tag="CpuWarning:-1" Margin="0,0,0,16" />
+                    <TextBlock x:Name="CpuWarningText" Grid.Column="2" FontSize="34" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,16" />
+                    <Button Grid.Column="3" Style="{StaticResource StepButton}" Content="&#xE710;" Tag="CpuWarning:1" Margin="0,0,0,16" />
+
+                    <TextBlock Grid.Row="1" Text="CPU critical" Style="{StaticResource ListName}" />
+                    <Button Grid.Row="1" Grid.Column="1" Style="{StaticResource StepButton}" Content="&#xE738;" Tag="CpuCritical:-1" Margin="0,0,0,16" />
+                    <TextBlock x:Name="CpuCriticalText" Grid.Row="1" Grid.Column="2" FontSize="34" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,16" />
+                    <Button Grid.Row="1" Grid.Column="3" Style="{StaticResource StepButton}" Content="&#xE710;" Tag="CpuCritical:1" Margin="0,0,0,16" />
+
+                    <TextBlock Grid.Row="2" Text="GPU warning" Style="{StaticResource ListName}" />
+                    <Button Grid.Row="2" Grid.Column="1" Style="{StaticResource StepButton}" Content="&#xE738;" Tag="GpuWarning:-1" Margin="0,0,0,16" />
+                    <TextBlock x:Name="GpuWarningText" Grid.Row="2" Grid.Column="2" FontSize="34" FontWeight="Bold" Foreground="{StaticResource WarningBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,16" />
+                    <Button Grid.Row="2" Grid.Column="3" Style="{StaticResource StepButton}" Content="&#xE710;" Tag="GpuWarning:1" Margin="0,0,0,16" />
+
+                    <TextBlock Grid.Row="3" Text="GPU critical" Style="{StaticResource ListName}" />
+                    <Button Grid.Row="3" Grid.Column="1" Style="{StaticResource StepButton}" Content="&#xE738;" Tag="GpuCritical:-1" />
+                    <TextBlock x:Name="GpuCriticalText" Grid.Row="3" Grid.Column="2" FontSize="34" FontWeight="Bold" Foreground="{StaticResource DangerBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Button Grid.Row="3" Grid.Column="3" Style="{StaticResource StepButton}" Content="&#xE710;" Tag="GpuCritical:1" />
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- SYSTEM -->
+        <Border Grid.Column="2" Style="{StaticResource Tile}" Padding="32,24">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="SYSTEM" Style="{StaticResource SectionLabel}" />
+                <TextBlock x:Name="VersionText" DockPanel.Dock="Bottom" FontSize="18" Foreground="{StaticResource MutedTextBrush}" />
+                <StackPanel>
+                    <Button x:Name="StartupButton" Style="{StaticResource PillButton}" Click="StartupButton_Click" />
+                    <TextBlock x:Name="StartupHint" FontSize="17" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Margin="4,0,0,18" />
+                    <Button x:Name="AdminButton" Style="{StaticResource PillButton}" Tag="Danger" Content="Restart as administrator" Click="AdminButton_Click" />
+                    <TextBlock x:Name="SensorStatusText" FontSize="17" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Margin="4,0,0,18" />
+                    <Button Style="{StaticResource PillButton}" Content="Open log folder" Click="LogFolderButton_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -21,6 +21,7 @@ Named after Iris, the winged messenger goddess of the rainbow, who served Hera a
 | **Home** (start page) | CPU, GPU, FPS and memory next to now playing, master volume and mic mute |
 | **Media** | Large cover, title and touch controls for whatever is playing (Spotify, browsers, media players) |
 | **Audio** | Master volume, output device switching, a big mic mute button, and volume per app |
+| **Settings** | Graph history, home page layout, back-to-home timer, temperature colours, start with Windows |
 
 - **📈 Grafana-style graphs** with warning colours; tap any graph to switch between 30 s, 2, 5 and 10 minutes.
 - **🔒 Local only**: no network requests, no telemetry. Settings and log stay in `%LOCALAPPDATA%\Iris`.
@@ -61,7 +62,7 @@ dotnet publish src/Iris/Iris.csproj -c Release -r win-x64 --self-contained true 
 
 ## ⚙️ Settings
 
-Right-click the tray icon → **Open settings file** (`%LOCALAPPDATA%\Iris\settings.json`). Changes apply the next time Iris starts.
+Swipe to the **Settings** page on the Edge: changes apply right away. Everything is stored in `%LOCALAPPDATA%\Iris\settings.json` (tray → **Open settings file**); fan names are only set there, since they need a keyboard. Changes made in the file apply the next time Iris starts.
 
 | Setting | Default | Meaning |
 | :--- | :--- | :--- |

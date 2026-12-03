@@ -18,7 +18,8 @@ public partial class IrisWindow : Window
 {
     private const double PageWidth = 2560;
     private const int HomePage = 1;
-    private static readonly string[] PageNames = { "Monitoring", "Home", "Media", "Audio" };
+    private static readonly string[] PageNames = { "Monitoring", "Home", "Media", "Audio", "Settings" };
+    private const int SettingsPageIndex = 4;
 
     // A drag becomes a swipe after this much sideways movement (design pixels), if it is clearly sideways.
     private const double SwipeStartDistance = 28;
@@ -39,21 +40,23 @@ public partial class IrisWindow : Window
     private DateTime lastPointTime;
     private double velocity;
 
-    public IrisWindow(TelemetryService telemetry, MediaService media, AudioService audio, IrisSettings settings, Action saveSettings)
+    public IrisWindow(TelemetryService telemetry, MediaService media, AudioService audio, IrisSettings settings, Func<bool> saveSettings)
     {
         InitializeComponent();
         this.settings = settings;
 
-        FullMonitoring.Attach(telemetry, settings, saveSettings);
-        HomeMonitoring.Attach(telemetry, settings, saveSettings);
+        Action save = () => saveSettings();
+        FullMonitoring.Attach(telemetry, settings, save);
+        HomeMonitoring.Attach(telemetry, settings, save);
         FullMonitoring.GraphSpanChanged += HomeMonitoring.RefreshGraphs;
         HomeMonitoring.GraphSpanChanged += FullMonitoring.RefreshGraphs;
         HomeNowPlaying.Attach(media, audio);
         MediaView.Attach(media, audio);
         AudioView.Attach(audio);
+        SettingsView.Attach(settings, saveSettings);
+        SettingsView.Changed += ApplySettings;
 
-        HomeMonitoringColumn.Width = new GridLength(settings.HomeMonitoringPercent, GridUnitType.Star);
-        HomeHubColumn.Width = new GridLength(100 - settings.HomeMonitoringPercent, GridUnitType.Star);
+        ApplyHomeSplit();
 
         BuildDots();
         GoTo(HomePage, animate: false, announce: false);
@@ -96,6 +99,23 @@ public partial class IrisWindow : Window
         FitToMonitor();
     }
 
+    // Applies a change made on the settings page right away.
+    private void ApplySettings()
+    {
+        ApplyHomeSplit();
+        FullMonitoring.RefreshGraphs();
+        HomeMonitoring.RefreshGraphs();
+        RestartReturnHomeTimer();
+    }
+
+    private void ApplyHomeSplit()
+    {
+        HomeMonitoringColumn.Width = new GridLength(settings.HomeMonitoringPercent, GridUnitType.Star);
+        HomeHubColumn.Width = new GridLength(100 - settings.HomeMonitoringPercent, GridUnitType.Star);
+        // A wider monitoring side has room for a fourth column (network and fans).
+        HomeMonitoring.Pairs = settings.HomeMonitoringPercent >= 75 ? 4 : 3;
+    }
+
     // --- PAGES ---
 
     private void GoTo(int target, bool animate, bool announce)
@@ -116,6 +136,11 @@ public partial class IrisWindow : Window
         {
             StripTransform.BeginAnimation(TranslateTransform.XProperty, null);
             StripTransform.X = to;
+        }
+
+        if (page == SettingsPageIndex)
+        {
+            SettingsView.Refresh();
         }
 
         UpdateDots();

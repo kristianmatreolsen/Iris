@@ -18,7 +18,7 @@
     <!--
         Fills the XENEON EDGE. All pages sit side by side in PageStrip on a fixed 2560×720 design surface that
         the Viewbox scales to the screen; swiping moves the strip (IrisWindow.xaml.cs).
-        Pages: 0 Monitoring · 1 Home · 2 Media · 3 Audio.
+        Pages: 0 Monitoring · 1 Home · 2 Media · 3 Audio · 4 Settings.
     -->
 
     <Viewbox Stretch="Uniform">
@@ -49,6 +49,10 @@
 
                 <Grid Width="2560" Height="720">
                     <pages:AudioPage x:Name="AudioView" Margin="12,12,12,24" />
+                </Grid>
+
+                <Grid Width="2560" Height="720">
+                    <pages:SettingsPage x:Name="SettingsView" Margin="12,12,12,24" />
                 </Grid>
             </StackPanel>
 

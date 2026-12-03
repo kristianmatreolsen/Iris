@@ -1,0 +1,91 @@
+using System.Windows;
+using System.Windows.Controls;
+using Iris.Controls;
+using Iris.Services;
+
+namespace Iris.Pages;
+
+public partial class MediaPage : UserControl
+{
+    private MediaService? media;
+    private AudioService? audio;
+    private bool updatingVolume;
+
+    public MediaPage()
+    {
+        InitializeComponent();
+    }
+
+    public void Attach(MediaService mediaService, AudioService audioService)
+    {
+        media = mediaService;
+        audio = audioService;
+        media.Changed += ShowMedia;
+        audio.Changed += ShowAudio;
+        ShowMedia(media.State);
+        ShowAudio(audio.State);
+    }
+
+    private void ShowMedia(MediaState state)
+    {
+        TitleText.Text = state.HasSession && state.Title.Length > 0 ? state.Title : "Nothing playing";
+        ArtistText.Text = state.Artist;
+        SourceText.Text = state.Source.ToUpperInvariant();
+        CoverBrush.ImageSource = state.Cover;
+        PlayPauseButton.Content = state.IsPlaying ? MediaGlyphs.Pause : MediaGlyphs.Play;
+        bool hasTimeline = state.Duration > TimeSpan.Zero;
+        Progress.Visibility = hasTimeline ? Visibility.Visible : Visibility.Hidden;
+        Progress.Value = hasTimeline ? state.Position.TotalSeconds / state.Duration.TotalSeconds * 100 : 0;
+        PositionText.Text = hasTimeline ? MediaGlyphs.Time(state.Position) : string.Empty;
+        DurationText.Text = hasTimeline ? MediaGlyphs.Time(state.Duration) : string.Empty;
+    }
+
+    private void ShowAudio(AudioState state)
+    {
+        if (!VolumeSlider.IsMouseCaptureWithin)
+        {
+            updatingVolume = true;
+            VolumeSlider.Value = state.MasterVolume * 100;
+            updatingVolume = false;
+        }
+
+        VolumeText.Text = $"{state.MasterVolume * 100:0}%";
+        SpeakerButton.Content = state.MasterMuted ? MediaGlyphs.SpeakerMuted : MediaGlyphs.Speaker;
+        SpeakerButton.Tag = state.MasterMuted ? "Danger" : null;
+    }
+
+    private async void PlayPause_Click(object sender, RoutedEventArgs e)
+    {
+        if (media is not null)
+        {
+            await media.PlayPauseAsync();
+        }
+    }
+
+    private async void Next_Click(object sender, RoutedEventArgs e)
+    {
+        if (media is not null)
+        {
+            await media.NextAsync();
+        }
+    }
+
+    private async void Previous_Click(object sender, RoutedEventArgs e)
+    {
+        if (media is not null)
+        {
+            await media.PreviousAsync();
+        }
+    }
+
+    private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (!updatingVolume && audio is not null)
+        {
+            audio.SetMasterVolume((float)(e.NewValue / 100));
+            VolumeText.Text = $"{e.NewValue:0}%";
+        }
+    }
+
+    private void Speaker_Click(object sender, RoutedEventArgs e) => audio?.ToggleMasterMute();
+}

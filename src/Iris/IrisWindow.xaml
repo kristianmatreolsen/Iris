@@ -1,0 +1,63 @@
+<Window x:Class="Iris.IrisWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Iris.Controls"
+        xmlns:pages="clr-namespace:Iris.Pages"
+        Title="Iris" Width="2560" Height="720"
+        Background="{StaticResource PageBrush}" Foreground="{StaticResource TextBrush}"
+        WindowStyle="None" ResizeMode="NoResize"
+        ShowInTaskbar="False" ShowActivated="False"
+        WindowStartupLocation="Manual"
+        FontFamily="Segoe UI"
+        Stylus.IsPressAndHoldEnabled="False"
+        Stylus.IsFlicksEnabled="False"
+        Stylus.IsTapFeedbackEnabled="False"
+        SourceInitialized="Window_SourceInitialized"
+        DpiChanged="Window_DpiChanged">
+
+    <!--
+        Fills the XENEON EDGE. All pages sit side by side in PageStrip on a fixed 2560×720 design surface that
+        the Viewbox scales to the screen; swiping moves the strip (IrisWindow.xaml.cs).
+        Pages: 0 Monitoring · 1 Home · 2 Media · 3 Audio.
+    -->
+
+    <Viewbox Stretch="Uniform">
+        <Grid x:Name="Surface" Width="2560" Height="720" ClipToBounds="True" Background="Transparent">
+            <StackPanel x:Name="PageStrip" Orientation="Horizontal" HorizontalAlignment="Left">
+                <StackPanel.RenderTransform>
+                    <TranslateTransform x:Name="StripTransform" />
+                </StackPanel.RenderTransform>
+
+                <Grid Width="2560" Height="720">
+                    <controls:MonitoringPanel x:Name="FullMonitoring" Pairs="5" Margin="12,12,12,24" />
+                </Grid>
+
+                <Grid Width="2560" Height="720">
+                    <Grid Margin="12,12,12,24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="HomeMonitoringColumn" Width="65*" />
+                            <ColumnDefinition x:Name="HomeHubColumn" Width="35*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:MonitoringPanel x:Name="HomeMonitoring" Pairs="3" />
+                        <controls:NowPlayingPanel x:Name="HomeNowPlaying" Grid.Column="1" />
+                    </Grid>
+                </Grid>
+
+                <Grid Width="2560" Height="720">
+                    <pages:MediaPage x:Name="MediaView" Margin="12,12,12,24" />
+                </Grid>
+
+                <Grid Width="2560" Height="720">
+                    <pages:AudioPage x:Name="AudioView" Margin="12,12,12,24" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Page dots in the bottom margin; the page name shows briefly after a change. -->
+            <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,7" IsHitTestVisible="False" />
+            <Border x:Name="PageToast" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" Padding="22,8" CornerRadius="14"
+                    Background="#E60F172A" BorderBrush="{StaticResource LineBrush}" BorderThickness="1.5" Opacity="0" IsHitTestVisible="False">
+                <TextBlock x:Name="PageToastText" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+            </Border>
+        </Grid>
+    </Viewbox>
+</Window>

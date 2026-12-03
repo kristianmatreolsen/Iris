@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <WindowsSdkPackageVersion>10.0.22621.57</WindowsSdkPackageVersion>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Iris</AssemblyName>
+    <!-- Local builds are marked as dev builds; the release workflow passes the version from the git tag. -->
+    <Version>0.0.0-dev</Version>
+    <RootNamespace>Iris</RootNamespace>
+    <ApplicationIcon>IrisIcon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>AnyCPU</Platforms>
+
+    <!-- Standalone Single-File Executable Publish Settings -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <!--
+    Bundled PresentMon (MIT, Intel) so FPS works without AMD Software, RivaTuner or FrameView installed.
+    The pinned release is downloaded at build time, checked against the SHA-256 GitHub publishes for it,
+    and embedded in Iris.exe. Offline builds continue without it (FPS then needs an installed PresentMon).
+  -->
+  <PropertyGroup>
+    <PresentMonVersion>2.5.1</PresentMonVersion>
+    <PresentMonSha256>9BEC3083069F58F911E6A512F4806DB51A27BD096103087BC1D05EF54C80A191</PresentMonSha256>
+    <PresentMonUrl>https://github.com/GameTechDev/PresentMon/releases/download/v$(PresentMonVersion)/PresentMon-$(PresentMonVersion)-x64.exe</PresentMonUrl>
+    <PresentMonDir>$(MSBuildProjectDirectory)\obj\presentmon\</PresentMonDir>
+    <PresentMonPath>$(PresentMonDir)PresentMon-$(PresentMonVersion)-x64.exe</PresentMonPath>
+  </PropertyGroup>
+
+  <Target Name="DownloadPresentMon" Condition="!Exists('$(PresentMonPath)')">
+    <DownloadFile SourceUrl="$(PresentMonUrl)" DestinationFolder="$(PresentMonDir)" ContinueOnError="WarnAndContinue" />
+    <GetFileHash Files="$(PresentMonPath)" Algorithm="SHA256" Condition="Exists('$(PresentMonPath)')">
+      <Output TaskParameter="Hash" PropertyName="DownloadedPresentMonSha256" />
+    </GetFileHash>
+    <Delete Files="$(PresentMonPath)" Condition="Exists('$(PresentMonPath)') And '$(DownloadedPresentMonSha256)' != '$(PresentMonSha256)'" />
+    <Error Text="Downloaded PresentMon does not match the expected SHA-256 ($(DownloadedPresentMonSha256))." Condition="'$(DownloadedPresentMonSha256)' != '' And '$(DownloadedPresentMonSha256)' != '$(PresentMonSha256)'" />
+  </Target>
+
+  <Target Name="EmbedPresentMon" BeforeTargets="BeforeBuild" DependsOnTargets="DownloadPresentMon">
+    <ItemGroup>
+      <EmbeddedResource Include="$(PresentMonPath)" LogicalName="PresentMon.exe" Condition="Exists('$(PresentMonPath)')" />
+    </ItemGroup>
+    <!-- Release builds (GitHub Actions) must bundle PresentMon; local offline builds may continue without it. -->
+    <Error Text="PresentMon could not be downloaded; release builds must bundle it." Condition="!Exists('$(PresentMonPath)') And '$(GITHUB_ACTIONS)' == 'true'" />
+    <Warning Text="PresentMon could not be downloaded; this build has no bundled PresentMon." Condition="!Exists('$(PresentMonPath)') And '$(GITHUB_ACTIONS)' != 'true'" />
+  </Target>
+
+  <ItemGroup>
+    <Resource Include="IrisLogo.png" />
+    <Resource Include="IrisIcon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    <PackageReference Include="HidSharp" Version="2.6.4" />
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.10" />
+  </ItemGroup>
+
+</Project>

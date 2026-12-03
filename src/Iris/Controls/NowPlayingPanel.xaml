@@ -1,0 +1,73 @@
+<UserControl x:Class="Iris.Controls.NowPlayingPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Home page companion: now playing with controls, plus master volume and mic mute. -->
+
+    <Border Style="{StaticResource Tile}" Background="{StaticResource TileStrongBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <DockPanel>
+                <TextBlock x:Name="SourceText" DockPanel.Dock="Right" Style="{StaticResource TileHint}" />
+                <TextBlock Text="NOW PLAYING" Style="{StaticResource TileLabel}" />
+            </DockPanel>
+
+            <Grid Grid.Row="1" Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="240" Height="240" CornerRadius="14" Background="{StaticResource LineBrush}" ClipToBounds="True" VerticalAlignment="Top">
+                    <Grid>
+                        <TextBlock Text="&#xE8D6;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="72" Foreground="{StaticResource MutedTextBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border CornerRadius="14">
+                            <Border.Background>
+                                <ImageBrush x:Name="CoverBrush" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="26,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText" Text="Nothing playing" FontSize="36" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
+                               TextWrapping="Wrap" MaxHeight="96" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="ArtistText" FontSize="24" Foreground="{StaticResource SubtleTextBrush}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                    <ProgressBar x:Name="Progress" Style="{StaticResource UsageBar}" Foreground="{StaticResource AccentBrush}" Margin="0,22,0,0" />
+                    <DockPanel Margin="0,8,0,0">
+                        <TextBlock x:Name="DurationText" DockPanel.Dock="Right" FontSize="17" Foreground="{StaticResource MutedTextBrush}" />
+                        <TextBlock x:Name="PositionText" FontSize="17" Foreground="{StaticResource MutedTextBrush}" />
+                    </DockPanel>
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,10">
+                <Button Style="{StaticResource TouchButton}" Content="&#xE892;" Click="Previous_Click" ToolTip="Previous" />
+                <Button x:Name="PlayPauseButton" Style="{StaticResource TouchButton}" Content="&#xE768;" Width="116" Height="116" FontSize="42"
+                        Margin="28,0" Tag="On" Click="PlayPause_Click" ToolTip="Play or pause" />
+                <Button Style="{StaticResource TouchButton}" Content="&#xE893;" Click="Next_Click" ToolTip="Next" />
+            </StackPanel>
+
+            <Grid Grid.Row="3" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="SpeakerButton" Style="{StaticResource TouchButton}" Width="72" Height="72" FontSize="28" Content="&#xE767;"
+                        Click="Speaker_Click" ToolTip="Mute output" />
+                <Slider x:Name="VolumeSlider" Grid.Column="1" Style="{StaticResource TouchSlider}" Margin="16,0" VerticalAlignment="Center"
+                        ValueChanged="VolumeSlider_ValueChanged" />
+                <TextBlock x:Name="VolumeText" Grid.Column="2" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Width="70" VerticalAlignment="Center" />
+                <Button x:Name="MicButton" Grid.Column="3" Style="{StaticResource TouchButton}" Width="72" Height="72" FontSize="28" Content="&#xE720;"
+                        Click="Mic_Click" ToolTip="Mute microphone" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

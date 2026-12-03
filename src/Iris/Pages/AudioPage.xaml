@@ -1,0 +1,88 @@
+<UserControl x:Class="Iris.Pages.AudioPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Output volume and device, microphone mute, and the per-app volume mixer. -->
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.8*" />
+            <ColumnDefinition Width="1.2*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Style="{StaticResource Tile}" Background="{StaticResource TileStrongBrush}" Padding="32,24">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="OUTPUT" Style="{StaticResource TileLabel}" />
+                <Grid Grid.Row="1" Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="SpeakerButton" Style="{StaticResource TouchButton}" Width="84" Height="84" FontSize="32" Content="&#xE767;"
+                            Click="Speaker_Click" ToolTip="Mute output" />
+                    <Slider x:Name="MasterSlider" Grid.Column="1" Style="{StaticResource TouchSlider}" Margin="20,0" VerticalAlignment="Center"
+                            ValueChanged="MasterSlider_ValueChanged" />
+                    <TextBlock x:Name="MasterText" Grid.Column="2" FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrush}" Width="92" VerticalAlignment="Center" />
+                </Grid>
+
+                <TextBlock Grid.Row="2" Text="PLAY THROUGH" Style="{StaticResource TileLabel}" Margin="0,30,0,14" />
+                <ItemsControl x:Name="OutputsList" Grid.Row="3">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource PillButton}" Tag="{Binding Tag}" Click="Output_Click">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Microphone mute: big, because it's the button you need in a hurry. -->
+                <StackPanel Grid.Column="1" Grid.RowSpan="4" Margin="32,0,0,0" VerticalAlignment="Center">
+                    <Button x:Name="MicButton" Style="{StaticResource TouchButton}" Width="170" Height="170" FontSize="64" Content="&#xE720;"
+                            Click="Mic_Click" ToolTip="Mute microphone" />
+                    <TextBlock x:Name="MicText" FontSize="22" FontWeight="Bold" Foreground="{StaticResource SubtleTextBrush}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Style="{StaticResource Tile}" Padding="32,24">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="APPS" Style="{StaticResource TileLabel}" HorizontalAlignment="Left" />
+                <TextBlock x:Name="NoAppsText" DockPanel.Dock="Top" Text="No apps are playing sound" FontSize="26"
+                           Foreground="{StaticResource MutedTextBrush}" Margin="0,24,0,0" Visibility="Collapsed" />
+                <ItemsControl x:Name="AppsList" Margin="0,16,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" HorizontalAlignment="Left" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Width="170" Margin="0,0,12,0">
+                                <TextBlock DockPanel.Dock="Top" Text="{Binding VolumeText}" FontSize="26" FontWeight="Bold" Foreground="#F8FAFC" HorizontalAlignment="Center" />
+                                <Button DockPanel.Dock="Bottom" Style="{StaticResource PillButton}" Tag="{Binding MuteTag}" Height="56" Margin="0,8,0,0"
+                                        HorizontalContentAlignment="Center" Padding="8,0" Click="AppMute_Click">
+                                    <TextBlock Text="{Binding Name}" FontSize="18" TextTrimming="CharacterEllipsis" />
+                                </Button>
+                                <Slider Orientation="Vertical" Style="{StaticResource TouchSlider}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                        Value="{Binding Volume, Mode=TwoWay}" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

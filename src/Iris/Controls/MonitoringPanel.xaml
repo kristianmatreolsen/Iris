@@ -1,0 +1,270 @@
+<UserControl x:Class="Iris.Controls.MonitoringPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        The monitoring tiles (taken from Argus's dashboard): a status tile with the clock, then metric tiles
+        in columns of two. MonitoringPanel.xaml.cs shows as many pairs as the Pairs property asks for, in
+        priority order, so the same panel works full-screen and on the home page.
+    -->
+
+    <UserControl.Resources>
+        <Style x:Key="GraphTile" TargetType="{x:Type Border}" BasedOn="{StaticResource Tile}">
+            <EventSetter Event="MouseLeftButtonUp" Handler="GraphTile_MouseLeftButtonUp" />
+        </Style>
+        <Style x:Key="Graph" TargetType="{x:Type Canvas}">
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="Margin" Value="-6,10,-6,0" />
+            <EventSetter Event="SizeChanged" Handler="GraphCanvas_SizeChanged" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid x:Name="TileGrid">
+
+        <!-- STATUS -->
+        <Border x:Name="StatusTile" Style="{StaticResource Tile}" Background="{StaticResource TileStrongBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="pack://application:,,,/IrisLogo.png" Width="40" Height="40" Margin="0,0,14,0" />
+                    <TextBlock Text="IRIS" FontSize="30" FontWeight="Bold" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="ClockText" Text="--:--" FontSize="104" FontWeight="Light" Margin="-4,0,0,0" Foreground="{StaticResource TextBrush}" />
+                    <TextBlock x:Name="DateText" FontSize="24" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Row="2">
+                    <TextBlock FontSize="19" Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis">
+                        <Run Text="UPTIME " FontWeight="Bold" /><Run x:Name="UptimeRun" Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" />
+                    </TextBlock>
+                    <!-- Shown when CPU temperature and motherboard fans can't be read; tapping it restarts Iris as administrator. -->
+                    <Border x:Name="AdminChip" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="12,5" CornerRadius="10"
+                            Background="#3A2410" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1" Visibility="Collapsed"
+                            MouseLeftButtonUp="AdminChip_MouseLeftButtonUp">
+                        <TextBlock x:Name="AdminChipText" FontSize="17" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" />
+                    </Border>
+                    <Border x:Name="SpanChip" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="12,5" CornerRadius="10"
+                            Background="{StaticResource AccentBackgroundBrush}" BorderBrush="#1D4E7A" BorderThickness="1">
+                        <TextBlock x:Name="SpanText" FontSize="17" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- CPU LOAD -->
+        <Border x:Name="CpuLoadTile" Style="{StaticResource GraphTile}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="CPU LOAD" Style="{StaticResource TileLabel}" />
+                <TextBlock x:Name="CpuLoadText" Grid.Row="1" Style="{StaticResource TileValue}" />
+                <Canvas x:Name="CpuLoadGraph" Grid.Row="2" Style="{StaticResource Graph}" />
+            </Grid>
+        </Border>
+
+        <!-- CPU TEMP -->
+        <Border x:Name="CpuTempTile" Style="{StaticResource GraphTile}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <TextBlock x:Name="CpuTempPeakText" DockPanel.Dock="Right" Style="{StaticResource TileHint}" />
+                    <TextBlock Text="CPU TEMP" Style="{StaticResource TileLabel}" />
+                </DockPanel>
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <TextBlock x:Name="CpuTempText" Style="{StaticResource TileValue}" />
+                    <TextBlock x:Name="CpuPowerText" Style="{StaticResource TileSub}" />
+                </StackPanel>
+                <Canvas x:Name="CpuTempGraph" Grid.Row="2" Style="{StaticResource Graph}" />
+            </Grid>
+        </Border>
+
+        <!-- GPU LOAD -->
+        <Border x:Name="GpuLoadTile" Style="{StaticResource GraphTile}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="GPU LOAD" Style="{StaticResource TileLabel}" />
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <TextBlock x:Name="GpuLoadText" Style="{StaticResource TileValue}" />
+                    <TextBlock x:Name="VramText" Style="{StaticResource TileSub}" />
+                </StackPanel>
+                <Canvas x:Name="GpuLoadGraph" Grid.Row="2" Style="{StaticResource Graph}" />
+            </Grid>
+        </Border>
+
+        <!-- GPU TEMP -->
+        <Border x:Name="GpuTempTile" Style="{StaticResource GraphTile}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <TextBlock x:Name="GpuTempPeakText" DockPanel.Dock="Right" Style="{StaticResource TileHint}" />
+                    <TextBlock Text="GPU TEMP" Style="{StaticResource TileLabel}" />
+                </DockPanel>
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <TextBlock x:Name="GpuTempText" Style="{StaticResource TileValue}" />
+                    <TextBlock x:Name="GpuPowerText" Style="{StaticResource TileSub}" />
+                </StackPanel>
+                <Canvas x:Name="GpuTempGraph" Grid.Row="2" Style="{StaticResource Graph}" />
+            </Grid>
+        </Border>
+
+        <!-- FPS -->
+        <Border x:Name="FpsTile" Style="{StaticResource GraphTile}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <TextBlock x:Name="FpsStatusText" DockPanel.Dock="Right" Style="{StaticResource TileHint}" MaxWidth="230" />
+                    <TextBlock Text="FPS" Style="{StaticResource TileLabel}" />
+                </DockPanel>
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <TextBlock x:Name="FpsText" Style="{StaticResource TileValue}" />
+                    <TextBlock x:Name="FpsLowText" Style="{StaticResource TileSub}" />
+                </StackPanel>
+                <Canvas x:Name="FpsGraph" Grid.Row="2" Style="{StaticResource Graph}" />
+            </Grid>
+        </Border>
+
+        <!-- MEMORY -->
+        <Border x:Name="MemoryTile" Style="{StaticResource GraphTile}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="MEMORY" Style="{StaticResource TileLabel}" />
+                <StackPanel Grid.Row="1" Orientation="Horizontal">
+                    <TextBlock x:Name="MemoryText" Style="{StaticResource TileValue}" />
+                    <TextBlock x:Name="MemoryDetailText" Style="{StaticResource TileSub}" />
+                </StackPanel>
+                <Canvas x:Name="MemoryGraph" Grid.Row="2" Style="{StaticResource Graph}" />
+            </Grid>
+        </Border>
+
+        <!-- NETWORK -->
+        <Border x:Name="NetworkTile" Style="{StaticResource GraphTile}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <TextBlock x:Name="LinkSpeedText" DockPanel.Dock="Right" Style="{StaticResource TileHint}" />
+                    <TextBlock Text="NETWORK" Style="{StaticResource TileLabel}" />
+                </DockPanel>
+                <StackPanel Grid.Row="1" Margin="0,4,0,0">
+                    <TextBlock FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrush}">
+                        <Run Text="↓ " Foreground="#73BF69" /><Run x:Name="NetDownRun" />
+                    </TextBlock>
+                    <TextBlock FontSize="34" FontWeight="Bold" Foreground="{StaticResource TextBrush}">
+                        <Run Text="↑ " Foreground="#B877D9" /><Run x:Name="NetUpRun" />
+                    </TextBlock>
+                </StackPanel>
+                <Canvas x:Name="NetworkGraph" Grid.Row="2" Style="{StaticResource Graph}" />
+            </Grid>
+        </Border>
+
+        <!-- FANS -->
+        <Border x:Name="FansTile" Style="{StaticResource Tile}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock DockPanel.Dock="Right" Text="RPM" Style="{StaticResource TileHint}" />
+                    <TextBlock Text="FAN SPEED" Style="{StaticResource TileLabel}" />
+                </DockPanel>
+                <TextBlock x:Name="FanEmptyText" DockPanel.Dock="Top" Text="No active RPM" FontSize="24" Foreground="{StaticResource MutedTextBrush}" Visibility="Collapsed" />
+                <ItemsControl x:Name="FansList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" VerticalAlignment="Top" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,14,12">
+                                <TextBlock Text="{Binding Name}" Foreground="{StaticResource SubtleTextBrush}" FontSize="17" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Rpm, StringFormat='{}{0:0}', Mode=OneWay}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+
+        <!-- STORAGE -->
+        <Border x:Name="StorageTile" Style="{StaticResource Tile}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="STORAGE" Style="{StaticResource TileLabel}" Margin="0,0,0,12" HorizontalAlignment="Left" />
+                <StackPanel>
+                    <ItemsControl x:Name="DrivesList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,12">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding DisplayBadge}" Foreground="{Binding PercentageBrush}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding DisplayName}" Style="{StaticResource ListName}" />
+                                    </DockPanel>
+                                    <ProgressBar Style="{StaticResource UsageBar}" Value="{Binding UsedPercentage, Mode=OneWay}" Foreground="{Binding PercentageBrush}" Margin="0,7,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl x:Name="DisksList" Margin="0,2,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding LifeText}" Foreground="{Binding LifeBrush}" FontSize="18" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding TemperatureText}" Foreground="{Binding TemperatureBrush}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource SubtleTextBrush}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- DEVICES -->
+        <Border x:Name="DevicesTile" Style="{StaticResource Tile}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="DEVICES" Style="{StaticResource TileLabel}" Margin="0,0,0,12" HorizontalAlignment="Left" />
+                <TextBlock x:Name="DevicesEmptyText" DockPanel.Dock="Top" Text="No devices with a battery" FontSize="22" Foreground="{StaticResource MutedTextBrush}" Visibility="Collapsed" />
+                <ItemsControl x:Name="DevicesList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,0,0,12">
+                                <Border DockPanel.Dock="Right" Background="{Binding BadgeBackground}" BorderBrush="{Binding BadgeBorder}" BorderThickness="1.5"
+                                        CornerRadius="8" Padding="12,4" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayPercentage}" Foreground="{Binding PercentageBrush}" FontWeight="Bold" FontSize="21" />
+                                </Border>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource ListName}" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

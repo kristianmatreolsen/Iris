@@ -6,7 +6,7 @@ using Windows.Storage.Streams;
 
 namespace Iris.Services;
 
-public sealed record MediaState(
+public sealed record NowPlayingState(
     bool HasSession,
     string Title,
     string Artist,
@@ -16,7 +16,7 @@ public sealed record MediaState(
     TimeSpan Duration,
     BitmapSource? Cover)
 {
-    public static MediaState Empty { get; } = new(false, string.Empty, string.Empty, string.Empty, false, TimeSpan.Zero, TimeSpan.Zero, null);
+    public static NowPlayingState Empty { get; } = new(false, string.Empty, string.Empty, string.Empty, false, TimeSpan.Zero, TimeSpan.Zero, null);
 }
 
 // "Now playing" through Windows' media sessions, the same source as the media flyout next to the volume
@@ -34,10 +34,10 @@ public sealed class MediaService : IDisposable
     private string title = string.Empty;
     private string artist = string.Empty;
 
-    public MediaState State { get; private set; } = MediaState.Empty;
+    public NowPlayingState State { get; private set; } = NowPlayingState.Empty;
 
     // Raised on the UI thread whenever State changes.
-    public event Action<MediaState>? Changed;
+    public event Action<NowPlayingState>? Changed;
 
     public MediaService()
     {
@@ -120,7 +120,7 @@ public sealed class MediaService : IDisposable
 
             if (session is null)
             {
-                Publish(MediaState.Empty);
+                Publish(NowPlayingState.Empty);
                 return;
             }
 
@@ -147,14 +147,14 @@ public sealed class MediaService : IDisposable
                 position = position < TimeSpan.Zero ? TimeSpan.Zero : position > duration ? duration : position;
             }
 
-            Publish(new MediaState(true, title, artist, FriendlySource(session.SourceAppUserModelId), playing, position, duration, cover));
+            Publish(new NowPlayingState(true, title, artist, FriendlySource(session.SourceAppUserModelId), playing, position, duration, cover));
         }
         catch (Exception exception)
         {
             // Sessions disappear when the player closes; the next poll picks up whatever is current.
             AppLog.WarnOnce("media-poll", "Reading the media session failed", exception);
             session = null;
-            Publish(MediaState.Empty);
+            Publish(NowPlayingState.Empty);
         }
         finally
         {
@@ -210,7 +210,7 @@ public sealed class MediaService : IDisposable
         }
     }
 
-    private void Publish(MediaState state)
+    private void Publish(NowPlayingState state)
     {
         if (state == State)
         {

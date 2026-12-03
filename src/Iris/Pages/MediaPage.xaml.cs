@@ -26,7 +26,7 @@ public partial class MediaPage : UserControl
         ShowAudio(audio.State);
     }
 
-    private void ShowMedia(MediaState state)
+    private void ShowMedia(NowPlayingState state)
     {
         TitleText.Text = state.HasSession && state.Title.Length > 0 ? state.Title : "Nothing playing";
         ArtistText.Text = state.Artist;

@@ -23,7 +23,10 @@
 
     <Viewbox Stretch="Uniform">
         <Grid x:Name="Surface" Width="2560" Height="720" ClipToBounds="True" Background="Transparent">
-            <StackPanel x:Name="PageStrip" Orientation="Horizontal" HorizontalAlignment="Left">
+            <!-- The strip is five pages wide. It sits in a Canvas because a Grid would clip it to one page's width
+                 before the translation is applied, leaving every page but the first blank. -->
+            <Canvas>
+            <StackPanel x:Name="PageStrip" Orientation="Horizontal">
                 <StackPanel.RenderTransform>
                     <TranslateTransform x:Name="StripTransform" />
                 </StackPanel.RenderTransform>
@@ -55,6 +58,7 @@
                     <pages:SettingsPage x:Name="SettingsView" Margin="12,12,12,24" />
                 </Grid>
             </StackPanel>
+            </Canvas>
 
             <!-- Page dots in the bottom margin; the page name shows briefly after a change. -->
             <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,7" IsHitTestVisible="False" />
